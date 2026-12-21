@@ -75,6 +75,8 @@ Each stage only runs if the previous one succeeded.
    (or untick `RUN_CLEANUP`).
 
 > After a VM reboot: `sudo -u jenkins -H minikube start`
+>
+> No cloud VM? The same setup runs on a Windows laptop with WSL2 - see [docs/LOCAL-WSL-SETUP.md](docs/LOCAL-WSL-SETUP.md).
 
 ## 5. Demonstrations (run on the VM as `sudo -iu jenkins`, inside the repo)
 
