@@ -312,14 +312,20 @@ pipeline {
                     kubectl delete -f k8s-rendered/02-postgres-storage.yaml --ignore-not-found
                     kubectl delete -f k8s-rendered/01-config.yaml --ignore-not-found
                     kubectl -n $K8S_NAMESPACE delete pod load-generator --ignore-not-found
-                    kubectl delete -f k8s-rendered/00-namespace.yaml --ignore-not-found --wait=true
+                    kubectl delete -f k8s-rendered/00-namespace.yaml --ignore-not-found --timeout=180s || true
                     minikube ssh -- sudo rm -rf /data/bookstore-postgres || true
 
                     echo "------------ Removing Prometheus and Grafana ------------"
                     kubectl delete -f monitoring/servicemonitor.yaml --ignore-not-found || true
-                    helm uninstall monitoring --namespace monitoring --wait || true
-                    kubectl delete namespace monitoring --ignore-not-found --wait=true
-                    kubectl get crd -o name | grep monitoring.coreos.com | xargs -r kubectl delete
+                    # Delete operator-managed objects while the operator still runs, so their finalizers get cleared
+                    kubectl -n monitoring delete prometheus,alertmanager --all --ignore-not-found --timeout=120s || true
+                    helm uninstall monitoring --namespace monitoring --wait --timeout 5m || true
+                    # Safety net: clear any finalizers left behind so the namespace cannot hang in "Terminating"
+                    for r in $(kubectl -n monitoring get prometheus,alertmanager,servicemonitor,podmonitor,prometheusrule -o name 2>/dev/null); do
+                        kubectl -n monitoring patch "$r" --type=merge -p '{"metadata":{"finalizers":null}}' || true
+                    done
+                    kubectl delete namespace monitoring --ignore-not-found --timeout=180s || true
+                    kubectl get crd -o name | grep monitoring.coreos.com | xargs -r kubectl delete --timeout=120s || true
 
                     echo "------------ Removing Docker containers and images ------------"
                     docker compose down -v --remove-orphans || true
