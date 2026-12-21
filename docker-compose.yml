@@ -1,0 +1,53 @@
+# Runs the whole Book Store locally (and in the Jenkins "Functional Testing" stage).
+#   docker compose up -d --build      -> http://localhost:5000
+# In Jenkins the images are already built, so IMAGE_PREFIX / IMAGE_TAG point at them.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: bookstore
+      POSTGRES_PASSWORD: bookstore
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookstore -d bookstore"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  product-service:
+    build: ./product-service
+    image: ${IMAGE_PREFIX:-local}/bookstore-product-service:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: postgres
+      DB_USER: bookstore
+      DB_PASSWORD: bookstore
+      DB_NAME: bookstore
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  order-service:
+    build: ./order-service
+    image: ${IMAGE_PREFIX:-local}/bookstore-order-service:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: postgres
+      DB_USER: bookstore
+      DB_PASSWORD: bookstore
+      DB_NAME: bookstore
+      PRODUCT_SERVICE_URL: http://product-service:5001
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: ${IMAGE_PREFIX:-local}/bookstore-frontend:${IMAGE_TAG:-latest}
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:5001
+      ORDER_SERVICE_URL: http://order-service:5002
+      SECRET_KEY: compose-secret
+    ports:
+      - "${FRONTEND_PORT:-5000}:5000"
+    depends_on:
+      - product-service
+      - order-service

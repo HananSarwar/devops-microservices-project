@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Book Store - Orders{% endblock %}
+{% block content %}
+<h1 id="page-heading">Orders</h1>
+{% if error %}
+  <div class="flash error" id="error-message">{{ error }}</div>
+{% else %}
+<table id="orders-table">
+  <thead>
+    <tr><th>Order #</th><th>Customer</th><th>Book</th><th>Qty</th><th>Total</th></tr>
+  </thead>
+  <tbody>
+  {% for o in orders %}
+    <tr class="order-row">
+      <td>{{ o.id }}</td>
+      <td class="order-customer">{{ o.customer_name }}</td>
+      <td class="order-book">{{ o.product_title }}</td>
+      <td>{{ o.quantity }}</td>
+      <td>${{ '%.2f'|format(o.total_price) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No orders yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+# Helm values for prometheus-community/kube-prometheus-stack
+# Installs Prometheus, Grafana, kube-state-metrics and node-exporter.
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#        -n monitoring --create-namespace -f monitoring/kube-prometheus-values.yaml
+
+# Alertmanager is not needed for this project - saves memory on Minikube
+alertmanager:
+  enabled: false
+
+# Control-plane components are not reachable in Minikube; disable their scrapes
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30900
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 2d
+    # Pick up ServiceMonitors from every namespace, not only those labelled by Helm
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+grafana:
+  adminUser: admin
+  adminPassword: admin123
+  service:
+    type: NodePort
+    nodePort: 30300
+  # Dashboards stored in ConfigMaps labelled grafana_dashboard=1 are loaded automatically
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi

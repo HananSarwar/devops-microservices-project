@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Book Store{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}" id="brand">Book Store</a>
+    <nav>
+      <a href="{{ url_for('index') }}" id="nav-books">Books</a>
+      <a href="{{ url_for('add_book') }}" id="nav-add-book">Add Book</a>
+      <a href="{{ url_for('orders') }}" id="nav-orders">Orders</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" id="flash-message">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Version <span id="app-version">{{ app_version }}</span> &middot;
+    served by pod <span id="pod-name">{{ pod_name }}</span>
+  </footer>
+</body>
+</html>

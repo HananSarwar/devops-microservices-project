@@ -1,0 +1,20 @@
+# Tells Prometheus to scrape /metrics from every Book Store Service
+# that carries the label  monitoring: enabled
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bookstore-services
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: bookstore
+spec:
+  namespaceSelector:
+    matchNames:
+      - bookstore
+  selector:
+    matchLabels:
+      monitoring: enabled
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

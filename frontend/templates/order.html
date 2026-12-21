@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Book Store - Order{% endblock %}
+{% block content %}
+<h1 id="page-heading">Order: <span id="order-book-title">{{ book.title }}</span></h1>
+<p class="muted">by {{ book.author }} &middot; ${{ '%.2f'|format(book.price) }} &middot; <span id="order-book-stock">{{ book.stock }}</span> in stock</p>
+<form method="post" class="card" id="order-form">
+  <label>Your name <input name="customer_name" id="customer_name" value="{{ form.customer_name }}"></label>
+  <label>Quantity <input name="quantity" id="quantity" type="number" value="{{ form.quantity }}"></label>
+  <button type="submit" class="btn" id="submit-order">Place Order</button>
+</form>
+{% endblock %}

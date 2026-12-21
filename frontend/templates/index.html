@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Book Store - Books{% endblock %}
+{% block content %}
+<h1 id="page-heading">Available Books</h1>
+{% if error %}
+  <div class="flash error" id="error-message">{{ error }}</div>
+{% else %}
+<table id="books-table">
+  <thead>
+    <tr><th>#</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for book in books %}
+    <tr class="book-row" data-id="{{ book.id }}">
+      <td>{{ book.id }}</td>
+      <td class="book-title">{{ book.title }}</td>
+      <td>{{ book.author }}</td>
+      <td>${{ '%.2f'|format(book.price) }}</td>
+      <td class="book-stock">{{ book.stock }}</td>
+      <td><a class="btn" id="order-{{ book.id }}" href="{{ url_for('order_book', product_id=book.id) }}">Order</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No books yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
