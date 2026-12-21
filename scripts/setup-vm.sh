@@ -34,7 +34,18 @@ sudo apt-get update -y
 sudo apt-get install -y jenkins
 
 echo ">>> Docker Engine + compose plugin"
-if ! command -v docker > /dev/null; then
+# A real Docker Engine is needed (a systemd service), not just a docker CLI.
+# On WSL, Docker Desktop leaves CLI shortcuts that point into /mnt/wsl/docker-desktop -
+# remove those so they don't hide the engine we install.
+for f in /usr/bin/docker /usr/local/bin/docker /usr/local/bin/docker-compose \
+         /usr/local/lib/docker/cli-plugins/* /usr/local/libexec/docker/cli-plugins/*; do
+    if [ -L "$f" ] && readlink "$f" | grep -q docker-desktop; then
+        echo "Removing Docker Desktop shortcut: $f"
+        sudo rm -f "$f"
+    fi
+done
+hash -r
+if ! systemctl list-unit-files docker.service --no-legend 2>/dev/null | grep -q docker.service; then
     # Docker's official script; on very new Ubuntu releases it may not be supported yet,
     # so fall back to Ubuntu's own packages.
     if ! curl -fsSL https://get.docker.com | sudo sh; then
