@@ -27,6 +27,9 @@ def driver():
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1366,900")
+    options.add_argument("--disable-gpu")       # no GPU on servers; also silences GPU log noise
+    options.add_argument("--log-level=3")       # only fatal Chrome messages
+    options.add_experimental_option("excludeSwitches", ["enable-logging"])
     drv = webdriver.Chrome(options=options)
     drv.implicitly_wait(5)
     yield drv
