@@ -71,7 +71,7 @@ Each stage only runs if the previous one succeeded.
 5. *New Item* -> **Pipeline** -> tick **GitHub hook trigger for GITScm polling** -> *Pipeline script from SCM* -> Git ->
    `https://github.com/HananSarwar/devops-microservices-project.git`, branch `*/main`, script path `Jenkinsfile`.
 6. GitHub repo -> *Settings -> Webhooks -> Add webhook*: `http://<VM-IP>:8080/github-webhook/`, content type `application/json`.
-7. First build: *Build with Parameters* and set `DOCKERHUB_USER`. Set `CLEANUP_DELAY_MINUTES` long enough for demos
+7. First build: *Build with Parameters* (`DOCKERHUB_USER` defaults to `hanan418`). Set `CLEANUP_DELAY_MINUTES` long enough for demos
    (or untick `RUN_CLEANUP`).
 
 > After a VM reboot: `sudo -u jenkins -H minikube start`

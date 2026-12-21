@@ -13,7 +13,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'DOCKERHUB_USER', defaultValue: 'CHANGE_ME',
+        string(name: 'DOCKERHUB_USER', defaultValue: 'hanan418',
                description: 'Docker Hub username that the images are pushed to')
         string(name: 'APP_VERSION', defaultValue: 'v1.0',
                description: 'Version label shown in the app footer (change it to demo a rolling update)')
