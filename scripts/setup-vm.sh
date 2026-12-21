@@ -18,7 +18,11 @@ MINIKUBE_MEMORY="${MINIKUBE_MEMORY:-4800}"   # MB - leaves room for Jenkins on a
 echo ">>> Base packages"
 sudo apt-get update -y
 sudo apt-get install -y ca-certificates curl wget gnupg git unzip conntrack \
-     fontconfig openjdk-21-jre python3 python3-pip python3-venv
+     fontconfig python3 python3-pip python3-venv
+
+echo ">>> Java for Jenkins (21, or 25 on newer Ubuntu)"
+sudo apt-get install -y openjdk-21-jre || sudo apt-get install -y openjdk-25-jre
+java -version
 
 echo ">>> Jenkins (LTS)"
 sudo mkdir -p /etc/apt/keyrings
@@ -31,8 +35,15 @@ sudo apt-get install -y jenkins
 
 echo ">>> Docker Engine + compose plugin"
 if ! command -v docker > /dev/null; then
-    curl -fsSL https://get.docker.com | sudo sh
+    # Docker's official script; on very new Ubuntu releases it may not be supported yet,
+    # so fall back to Ubuntu's own packages.
+    if ! curl -fsSL https://get.docker.com | sudo sh; then
+        echo ">>> get.docker.com failed - installing Ubuntu's docker.io packages instead"
+        sudo apt-get install -y docker.io docker-compose-v2 docker-buildx || \
+        sudo apt-get install -y docker.io docker-compose-plugin docker-buildx-plugin
+    fi
 fi
+docker compose version || echo "WARNING: docker compose plugin missing - the Selenium stage needs it"
 sudo usermod -aG docker jenkins
 sudo usermod -aG docker "$USER"
 sudo systemctl enable --now docker
